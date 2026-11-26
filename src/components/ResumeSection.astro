@@ -1,0 +1,51 @@
+---
+// A Resume section of the About page, as in the CV: the label (accent, mono, uppercase) with a
+// hairline to the right edge, then the content (usually a card) below it, at every width.
+interface Props {
+  label: string;
+  id: string;
+  /** Position in the page-load entrance (see .enter in global.css); omit to not animate. */
+  enterIndex?: number;
+}
+
+const { label, id, enterIndex } = Astro.props;
+const enters = enterIndex !== undefined;
+---
+
+<section
+  class:list={['resume-section', { enter: enters }]}
+  style={enters ? `--i: ${enterIndex}` : undefined}
+  aria-labelledby={id}
+>
+  <h2 id={id} class="label resume-section__label">{label}</h2>
+  <div class="resume-section__content">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .resume-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .resume-section__label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+
+  .resume-section__label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .resume-section__content {
+    min-width: 0;
+  }
+</style>

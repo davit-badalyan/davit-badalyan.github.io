@@ -1,0 +1,374 @@
+---
+import CvButton from '../components/CvButton.astro';
+import TechIcon from '../components/TechIcon.astro';
+import { contactIntro, profile, socials } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Contact" description={contactIntro}>
+  <div class="contact">
+    <header class="contact__head panel enter" style="--i: 0">
+      <h1 class="page-title">Contact</h1>
+      <p class="contact__intro">{contactIntro.replaceAll(' I ', ' I\u00a0') /* a line never ends with a lone "I" */}</p>
+    </header>
+
+    <section class="card email-card enter" style="--i: 1" aria-labelledby="email-title">
+      <h2 id="email-title" class="label">Email</h2>
+      <div class="email-card__row">
+        <span class="icon-tile" aria-hidden="true"><TechIcon name="Email" size={20} /></span>
+        <a class="text-link email-card__address" href={`mailto:${profile.email}`} data-email-address>{profile.email}</a>
+      </div>
+      <div class="email-card__actions">
+        <a class="btn btn--primary" href={`mailto:${profile.email}`} aria-label="Send email">Send</a>
+        <button type="button" class="btn btn--secondary" data-copy-email={profile.email} aria-label="Copy email address">
+          Copy
+        </button>
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-copy-status></p>
+    </section>
+
+    <section class="card social-card enter" style="--i: 2" aria-labelledby="social-title">
+      <h2 id="social-title" class="label">Find Me On</h2>
+      <ul>
+        {
+          socials.map(({ name, handle, href }) => (
+            <li>
+              <a class="social" href={href} target="_blank" rel="noopener">
+                <span class="icon-tile" aria-hidden="true"><TechIcon name={name} size={20} /></span>
+                <span class="social__text">
+                  <span class="social__name">{name}</span>
+                  <span class="social__handle">{handle}</span>
+                </span>
+                <span class="social__arrow" aria-hidden="true">
+                  ↗
+                </span>
+                <span class="visually-hidden">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="social-card__cv">
+        <CvButton />
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  /* ≥1024: two equal columns as wide as the site header and footer. Left: the title panel (like the start
+     of every page) and the Email card under it; right: Find Me On, as tall as both. The panel takes the
+     free height, so the email buttons and the CV button sit on the same bottom line. */
+  .contact {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr auto;
+    gap: 24px;
+    padding: 24px 0 72px;
+  }
+
+  .contact__head {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 28px;
+    text-align: center;
+  }
+
+  .contact__head .page-title {
+    text-align: center;
+  }
+
+  .contact__intro {
+    margin-top: 12px;
+    text-align: center;
+    text-wrap: balance;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* ---------- Email card: the address, Send and Copy under it ---------- */
+  .email-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px 20px;
+    align-items: center;
+    min-width: 0;
+    padding: 20px;
+  }
+
+  /* 40px icon tile before the address and before each Find Me On row. */
+  .icon-tile {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--chip);
+    color: var(--text);
+  }
+
+  .email-card__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .email-card__address {
+    min-width: 0;
+    font-size: 24px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .email-card__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  /* ---------- Find Me On card: a list with dividers, Download CV under it ---------- */
+  .social-card {
+    display: flex;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    flex-direction: column;
+    min-width: 0;
+    padding: 20px;
+  }
+
+  /* The rows share the card's free height, so nothing is left empty above the CV button. */
+  .social-card ul {
+    display: grid;
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+
+  .social-card li {
+    display: grid;
+  }
+
+  .social {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .social__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .social:hover {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .social:hover .social__text {
+      transform: translateX(4px);
+    }
+  }
+
+  .social__name {
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .social__handle {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .social__arrow {
+    color: var(--accent);
+  }
+
+  .social-card__cv {
+    display: flex;
+    flex-direction: column;
+    padding-top: 16px;
+  }
+
+  /* < 1024: one column (title panel, Email, Find Me On). */
+  @media (max-width: 1023.98px) {
+    .contact {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      gap: 20px;
+      padding: 24px 0 56px;
+    }
+
+    .contact__intro {
+      font-size: 17px;
+    }
+
+    .email-card__address {
+      font-size: 20px;
+    }
+
+    .social-card {
+      grid-row: auto;
+      grid-column: auto;
+    }
+  }
+
+  /* 768–1023: the email in one row (address | Send, Copy), the links side by side. */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .email-card {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .email-card > .label {
+      grid-column: 1 / -1;
+    }
+
+    .email-card__actions {
+      grid-template-columns: repeat(2, 104px);
+    }
+
+    .social-card ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .social {
+      min-height: 64px;
+      padding: 0 14px 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+  }
+
+  /* < 640: the same column with phone spacing. */
+  @media (max-width: 639.98px) {
+    .contact {
+      gap: 16px;
+      padding: 16px 0 40px;
+    }
+
+    .contact__head {
+      padding-block: 24px 22px;
+    }
+
+    .contact__intro {
+      font-size: 16px;
+    }
+
+    /* On one line down to 320px: the address is ~13.7× its font size wide, and the icon tile and its
+       gap take 52px of the row. */
+    .email-card__row {
+      container-type: inline-size;
+    }
+
+    .email-card__address {
+      font-size: min(18px, calc((100cqw - 52px) / 14));
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .email-card,
+    .social-card {
+      padding: 18px;
+    }
+
+    /* Label → content: the shared --label-gap, minus the label's lower half-leading and the
+       space already there (the email card's 12px gap; in each Find Me On row — 60px with its 1px
+       border — the centred icon tile and name start about 9px down). */
+    .email-card > .label {
+      margin-bottom: calc(var(--label-gap) - 12px - (1lh - 1.3em) / 2);
+    }
+
+    .social-card > .label {
+      margin-bottom: calc(var(--label-gap) - 9px - (1lh - 1.3em) / 2);
+    }
+  }
+</style>
+
+<script>
+  function fallbackCopy(text: string): boolean {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    field.remove();
+    return ok;
+  }
+
+  async function copy(text: string): Promise<boolean> {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall through to the legacy approach.
+      }
+    }
+    return fallbackCopy(text);
+  }
+
+  // Runs right away and on every page view after a client-side navigation; only the
+  // Contact page has the button, and each button is wired once.
+  function initCopyEmail() {
+    const button = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+    const status = document.querySelector<HTMLElement>('[data-copy-status]');
+    if (!button || !status || button.dataset.copyReady !== undefined) return;
+    button.dataset.copyReady = '';
+
+    // Only the visible text changes; the accessible name stays "Copy email address" (aria-label)
+    // and the result is announced through the aria-live status.
+    const defaultLabel = button.textContent?.trim() || 'Copy';
+    let resetTimer: number | undefined;
+
+    button.addEventListener('click', async () => {
+      const email = button.dataset.copyEmail ?? '';
+      const ok = await copy(email);
+
+      if (ok) {
+        button.textContent = 'Copied ✓';
+        status.textContent = 'Email address copied to clipboard.';
+      } else {
+        // Last resort: select the address so it can be copied manually.
+        const address = document.querySelector('[data-email-address]');
+        const selection = window.getSelection();
+        if (address && selection) {
+          const range = document.createRange();
+          range.selectNodeContents(address);
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        status.textContent = 'Could not copy automatically. The email address is selected; copy it manually.';
+      }
+
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        button.textContent = defaultLabel;
+        status.textContent = '';
+      }, 2000);
+    });
+  }
+
+  initCopyEmail();
+  document.addEventListener('astro:page-load', initCopyEmail);
+</script>

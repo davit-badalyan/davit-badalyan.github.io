@@ -1,0 +1,136 @@
+---
+// The page background: a square grid with a corner of accent-blue cells at the top left and its mirror
+// image at the bottom right, the same pattern as the LinkedIn banner. One fixed, decorative layer behind
+// everything (z-index -1): the page scrolls over it.
+// · The grid is centred, so its lines fall exactly on the edges of the 1160px content column (29 cells).
+// · ≥1320px the blue cells stay in the side margins, clipped one cell before the content; below that there are
+//   no margins to use, so they sit behind the header and the footer area much fainter (--soft).
+// · The cells slowly "breathe"; with reduced motion they are still.
+// Every banner cell: column, row (from its corner) and strength (opacity of the accent colour).
+const cells: [number, number, number][] = [
+  [0, 0, 0.81], [1, 0, 0.83], [2, 0, 0.72], [4, 0, 0.5],
+  [0, 1, 0.72], [1, 1, 0.57], [2, 1, 0.63], [3, 1, 0.57],
+  [0, 2, 0.46], [2, 2, 0.56], [4, 2, 0.32],
+];
+const corners = ['start', 'end'] as const;
+---
+
+<div class="page-bg" aria-hidden="true" transition:persist="page-bg">
+  {
+    corners.map((corner) => (
+      <div class={`page-bg__corner page-bg__corner--${corner}`}>
+        {cells.map(([x, y, strength], index) => (
+          <i style={`--x:${x};--y:${y};--o:${strength};--t:${5 + ((index * 3) % 5)}s;--d:${-((index * 37) % 11)}s`} />
+        ))}
+      </div>
+    ))
+  }
+  <div class="page-bg__grid"></div>
+</div>
+
+<style>
+  .page-bg {
+    --cell: 40px;
+    --soft: 1;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    height: 100lvh;
+    overflow: hidden;
+    pointer-events: none;
+    container-type: size;
+  }
+
+  .page-bg__grid {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-position: 50% 0;
+    background-size: var(--cell) var(--cell);
+  }
+
+  .page-bg__corner {
+    display: none;
+  }
+
+  /* The cells are placed on the grid with round() / mod(); browsers without them show only the grid. */
+  @supports (width: round(down, 1px, 1px)) and (width: mod(3px, 2px)) {
+    /* Whole pixels, so the lines stay sharp at odd widths. */
+    .page-bg__grid {
+      background-position: round(down, calc(50cqw - var(--cell) / 2), 1px) 0;
+    }
+
+    .page-bg__corner {
+      /* Where the first column / row starts, 0 to one cell outside the edge. */
+      --x0: calc(mod(round(down, calc(50cqw - var(--cell) / 2), 1px) - 0.01px, var(--cell)) - var(--cell) + 0.01px);
+      --y0: calc(mod(100cqh - 0.01px, var(--cell)) - var(--cell) + 0.01px);
+      position: absolute;
+      display: block;
+      width: 100%;
+      height: calc(var(--cell) * 3);
+      overflow: hidden;
+    }
+
+    .page-bg__corner--start {
+      top: 0;
+      left: 0;
+    }
+
+    .page-bg__corner--end {
+      right: 0;
+      bottom: 0;
+      /* Measured from the right edge, so the cells stay on the lines at odd widths too. */
+      --x0: calc(mod(100cqw - round(down, calc(50cqw - var(--cell) / 2), 1px) - 0.01px, var(--cell)) - var(--cell) + 0.01px);
+    }
+
+    .page-bg__corner i {
+      position: absolute;
+      width: var(--cell);
+      height: var(--cell);
+      background: var(--grid-cell);
+      opacity: calc(var(--o) * var(--soft));
+      animation: page-bg-breathe var(--t) ease-in-out var(--d) infinite alternate;
+    }
+
+    .page-bg__corner--start i {
+      top: calc(var(--cell) * var(--y));
+      left: calc(var(--x0) + var(--cell) * var(--x));
+    }
+
+    .page-bg__corner--end i {
+      right: calc(var(--x0) + var(--cell) * var(--x));
+      bottom: calc(var(--y0) + var(--cell) * var(--y));
+    }
+  }
+
+  @keyframes page-bg-breathe {
+    to {
+      opacity: calc(var(--o) * var(--soft) * 0.55);
+    }
+  }
+
+  @media (min-width: 1320px) {
+    .page-bg__corner {
+      /* One empty cell between the blue cells and the content. */
+      width: calc(50cqw - var(--content-max) / 2 - var(--cell));
+    }
+  }
+
+  @media (max-width: 1319.98px) {
+    .page-bg {
+      --soft: 0.14;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-bg__corner i {
+      animation: none;
+    }
+  }
+
+  @media print {
+    .page-bg {
+      display: none;
+    }
+  }
+</style>
