@@ -1,0 +1,686 @@
+---
+// Project player card: one surface card with the media stage (the frame holds the <video>,
+// sized from EACH video's own width / height — commercial projects mix portrait and landscape
+// recordings) and a playlist panel — 320px on the right ≥1024,
+// below the stage under 1024 (items scroll sideways). The playlist shows one list at a time
+// (Highlights or Full); the Gallery's tabs pick it with a "player:list" event ({ key }).
+// The whole playlist is hidden when the project has exactly one video. Only the selected video
+// is ever loaded; `deferred` players (in the project sheet) load on "player:activate".
+// Switching never changes the layout: the stage keeps its shape and only the frame inside it
+// reshapes. Between videos of the same shape the old frame stays visible (a canvas snapshot) over
+// the new poster until the new video has data, then fades out (150ms; instant with reduced
+// motion); when the shape changes, the new poster shows at once (a snapshot would be stretched).
+// Videos without sound (hasAudio: false) play muted and carry data-no-audio, which hides the
+// controls' mute / volume button (Chromium and WebKit; Firefox and Chrome also hide or disable it
+// themselves when the file has no audio track). No video ever starts by itself — not on open, not when
+// switching items, lists, orientation or the sheet's project, not after one ends: it plays only when
+// the visitor presses play (or clicks the video).
+// A player with portrait videos (portrait projects, and projects mixing portrait and landscape) has a
+// 4:3 stage instead of 16:9, so a portrait video is wide enough for the browser's own controls:
+// Safari collapses them on a video narrower than about 215px (no timeline, a fullscreen / PiP pill
+// alone at the top). A landscape video is limited by the stage width, so it keeps its size.
+// Commercial projects with both orientations (Armath AI): every playlist item is one playthrough
+// recorded in portrait and / or landscape. The Gallery's Portrait | Landscape switch ([data-orient]) picks the version;
+// the choice is shared by every player on the page (default: Landscape ≥640px, Portrait below)
+// and kept across items, lists and the sheet's projects. It also filters the playlist: an item
+// recorded in one orientation only is listed under that orientation only. The server renders the
+// Landscape state. Without JavaScript the Highlights are listed as links, once per version
+// ("Win · Portrait", "Win · Landscape"). A commercial project recorded in portrait only (Cassette
+// LLC) has no switch and plays like a personal project (hasOrientations is false).
+import { formatDuration, hasOrientations, playerLists, type PlayerItem, type PlayerVersion, type Project } from '../utils/personal';
+import MediaStage from './MediaStage.astro';
+
+interface Props {
+  project: Project;
+  /** Leave the video empty until the player receives "player:activate". */
+  deferred?: boolean;
+  /** Portrait projects get a taller stage (4:3; 4:5 below 640px). */
+  portraitStage?: boolean;
+}
+
+const { project, deferred = false, portraitStage = false } = Astro.props;
+const lists = playerLists(project);
+const oriented = hasOrientations(project);
+
+const total = lists.reduce((sum, list) => sum + list.items.length, 0);
+const showPlaylist = total > 1;
+// Listed on the server (Landscape state): commercial items without a landscape version are hidden.
+const listed = (item: PlayerItem) => !oriented || !!item.versions.landscape;
+const firstItem: PlayerItem | undefined = lists[0]?.items.find(listed);
+const first: PlayerVersion | undefined = firstItem?.initial;
+const id = (suffix: string) => `player-${project.slug}-${suffix}`;
+const allVersions = lists.flatMap((list) =>
+  list.items.flatMap((item) => (oriented ? Object.values(item.versions) : [item.initial])),
+);
+const mixed = allVersions.some((v) => v.height > v.width) && allVersions.some((v) => v.width >= v.height);
+const time = (v: PlayerVersion) => formatDuration(v.duration);
+const orientationOf = (item: PlayerItem) => (item.versions.landscape ? 'landscape' : 'portrait');
+// Both versions of an item, for the switch (only on commercial players).
+const versionsJson = (item: PlayerItem) =>
+  JSON.stringify(
+    Object.fromEntries(
+      Object.entries(item.versions).map(([key, v]) => [
+        key,
+        { src: v.url, poster: v.posterUrl, width: v.width, height: v.height, time: time(v), audio: v.hasAudio },
+      ]),
+    ),
+  );
+// No-JS list (project pages): every Highlights version, Portrait before Landscape.
+const staticItems = oriented && !deferred
+  ? (lists.find((list) => list.key === 'highlights')?.items ?? []).flatMap((item) =>
+      (['portrait', 'landscape'] as const).flatMap((key) => {
+        const v = item.versions[key];
+        return v ? [{ label: `${item.label} · ${key === 'portrait' ? 'Portrait' : 'Landscape'}`, v }] : [];
+      }),
+    )
+  : [];
+---
+
+{
+  first && firstItem && (
+    <div class:list={['player', { 'player--single': !showPlaylist }]} data-player data-oriented={oriented ? '' : undefined}>
+      <MediaStage
+        variant="player"
+        portrait={portraitStage && project.media.orientation === 'portrait'}
+        mixed={mixed}
+        backdrop={first.posterUrl}
+        ar={first.width / first.height}
+        class="player__stage"
+        frameClass="player__frame"
+        frameAttrs={{ style: `background-image: url('${first.posterUrl}')`, 'data-player-frame': '' }}
+        data-player-stage
+      >
+        <video
+          class="player__video"
+          controls
+          playsinline
+          preload={oriented && !deferred ? 'none' : 'metadata'}
+          poster={first.posterUrl}
+          src={deferred ? undefined : first.url}
+          data-src={first.url}
+          width={first.width}
+          height={first.height}
+          muted={!first.hasAudio}
+          data-no-audio={first.hasAudio ? undefined : ''}
+          aria-label={`${project.title}: ${firstItem.label}`}
+          data-player-video
+        />
+        <canvas class="player__snap" aria-hidden="true" data-player-snap></canvas>
+      </MediaStage>
+
+      {showPlaylist && (
+        <div class="player__list">
+          {lists.map((list, listIndex) => (
+            <div
+              class="player__panel"
+              id={id(`panel-${list.key}`)}
+              hidden={listIndex > 0}
+              data-player-panel={list.key}
+            >
+              <ul class="player__items" aria-label={`${list.label} videos`}>
+                {list.items.map((item) => {
+                  const selected = item === firstItem;
+                  const v = item.initial;
+                  return (
+                    <li hidden={!listed(item)}>
+                      <button
+                        type="button"
+                        class="player__item"
+                        aria-pressed={selected ? 'true' : 'false'}
+                        tabindex={item === list.items.find(listed) ? '0' : '-1'}
+                        title={item.label}
+                        data-player-item
+                        data-label={item.label}
+                        data-src={v.url}
+                        data-poster={v.posterUrl}
+                        data-width={v.width}
+                        data-height={v.height}
+                        data-time={time(v)}
+                        data-audio={v.hasAudio ? '' : undefined}
+                        data-orient={oriented ? orientationOf(item) : undefined}
+                        data-versions={oriented ? versionsJson(item) : undefined}
+                      >
+                        <MediaStage variant="thumb" backdrop={v.posterUrl} ar={v.width / v.height} class="player__thumb">
+                          <img
+                            src={v.posterUrl}
+                            width={v.width}
+                            height={v.height}
+                            sizes="96px"
+                            loading="lazy"
+                            decoding="async"
+                            alt=""
+                            data-thumb-img
+                          />
+                        </MediaStage>
+                        <span class="player__item-text">
+                          <span class="player__item-label">{item.label}</span>
+                          <span class="player__item-time" data-item-time>
+                            {selected ? `Now playing · ${time(v)}` : time(v)}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+          {staticItems.length > 0 && (
+            <noscript>
+              <style>
+                [data-player-panel] {
+                  display: none !important;
+                }
+              </style>
+              <div class="player__panel">
+                <ul class="player__items" aria-label="Highlights videos">
+                  {staticItems.map(({ label, v }) => (
+                    <li>
+                      <a class="player__item" href={v.url}>
+                        <MediaStage variant="thumb" backdrop={v.posterUrl} ar={v.width / v.height} class="player__thumb">
+                          <img src={v.posterUrl} width={v.width} height={v.height} sizes="96px" decoding="async" alt="" />
+                        </MediaStage>
+                        <span class="player__item-text">
+                          <span class="player__item-label">{label}</span>
+                          <span class="player__item-time">{time(v)}</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </noscript>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+<style>
+  /* ≥1024: stage | 320px playlist. The playlist is size-contained, so the row height comes
+     from the stage alone and a long list scrolls inside the panel. */
+  .player {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    isolation: isolate;
+    -webkit-mask-image: var(--round-clip);
+  }
+
+  .player--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .player :global(.player__stage) {
+    border-radius: 0;
+  }
+
+  /* The frame keeps its size; the poster of the selected video is its background. */
+  .player :global(.player__frame) {
+    background-color: #000;
+    background-position: center;
+    background-size: cover;
+  }
+
+  .player__video {
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    /* Not `cover` (the frame's rule): the frame already has the video's shape, and in fullscreen
+       `cover` would crop a portrait video to fill a landscape screen. */
+    object-fit: contain;
+  }
+
+  .player__video:fullscreen {
+    border-radius: 0;
+  }
+
+  .player__video:-webkit-full-screen {
+    border-radius: 0;
+  }
+
+  /* No sound in this recording: no mute / volume button. */
+  .player__video[data-no-audio]::-webkit-media-controls-mute-button,
+  .player__video[data-no-audio]::-webkit-media-controls-volume-slider,
+  .player__video[data-no-audio]::-webkit-media-controls-volume-control-container {
+    display: none;
+  }
+
+  /* Snapshot of the previous video, faded out once the new one has data. */
+  .player__snap {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+
+  .player__snap.is-shown {
+    opacity: 1;
+    transition: none;
+  }
+
+  .player__list {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border-left: 1px solid var(--line);
+    contain: size;
+  }
+
+  .player__panel {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .player__panel[hidden] {
+    display: none;
+  }
+
+  .player__items > li[hidden] {
+    display: none;
+  }
+
+  .player__items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .player__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    transition:
+      opacity 0.15s ease,
+      background-color 200ms ease;
+  }
+
+  @media (hover: hover) {
+    .player__item:hover {
+      opacity: 1;
+      background: color-mix(in srgb, var(--accent) 6%, transparent);
+    }
+  }
+
+  .player__item[aria-pressed='true'] {
+    background: var(--accent-soft);
+  }
+
+  .player__item :global(.player__thumb) {
+    width: 96px;
+    flex: none;
+    border-radius: 8px;
+  }
+
+  .player__item :global(.player__thumb .stage__frame) {
+    border-radius: 4px;
+  }
+
+  .player__item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .player__item-label {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .player__item-time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .player__item[aria-pressed='true'] .player__item-time {
+    color: var(--accent);
+  }
+
+  /* < 1024: playlist under the stage, items in a sideways-scrolling row. */
+  @media (max-width: 1023.98px) {
+    .player {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .player__list {
+      border-top: 1px solid var(--line);
+      border-left: 0;
+      contain: none;
+    }
+
+    .player__panel {
+      overflow: visible;
+    }
+
+    .player__items {
+      flex-direction: row;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+    }
+
+    .player__items > li {
+      flex: none;
+      width: 260px;
+    }
+  }
+
+  @media (max-width: 639.98px) {
+    .player {
+      border-radius: 14px;
+    }
+  }
+</style>
+
+<script>
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  type Player = HTMLElement & { playerReady?: boolean };
+  type Orientation = 'portrait' | 'landscape';
+  type Version = { src: string; poster: string; width: number; height: number; time: string; audio: boolean };
+  type Versions = Partial<Record<Orientation, Version>>;
+
+  const ORIENTATION_NAME: Record<Orientation, string> = { portrait: 'Portrait', landscape: 'Landscape' };
+
+  // The orientation the visitor wants, shared by every player and kept across the sheet's
+  // projects and client-side navigation: Landscape ≥640px, Portrait below, until they pick one.
+  let preferred: Orientation | undefined;
+  const wanted = (): Orientation =>
+    (preferred ??= window.matchMedia('(min-width: 640px)').matches ? 'landscape' : 'portrait');
+
+  const versionsOf = (item: HTMLElement): Versions => {
+    try {
+      return JSON.parse(item.dataset.versions ?? '{}') as Versions;
+    } catch {
+      return {};
+    }
+  };
+
+  const selectedItem = (player: HTMLElement) =>
+    player.querySelector<HTMLButtonElement>('[data-player-item][aria-pressed="true"]');
+
+  /** The Gallery's Portrait | Landscape switch of this player. */
+  const switchOf = (player: HTMLElement) => player.closest('[data-gallery]')?.querySelector<HTMLElement>('[data-orient]') ?? null;
+
+  /** Points a playlist item (its data, thumbnail and time) at one of its versions. */
+  function setVersion(item: HTMLButtonElement, orientation: Orientation, v: Version) {
+    item.dataset.orient = orientation;
+    item.dataset.src = v.src;
+    item.dataset.poster = v.poster;
+    item.dataset.width = String(v.width);
+    item.dataset.height = String(v.height);
+    item.dataset.time = v.time;
+    if (v.audio) item.dataset.audio = '';
+    else delete item.dataset.audio;
+    const thumb = item.querySelector<HTMLElement>('.player__thumb');
+    thumb?.style.setProperty('--ar', (v.width / v.height).toFixed(4));
+    const backdrop = thumb?.querySelector<HTMLImageElement>('[data-stage-bd]');
+    if (backdrop) backdrop.src = v.poster;
+    const img = thumb?.querySelector<HTMLImageElement>('[data-thumb-img]');
+    if (img) {
+      img.width = v.width;
+      img.height = v.height;
+      img.src = v.poster;
+    }
+    const label = item.querySelector<HTMLElement>('[data-item-time]');
+    if (label) label.textContent = item.getAttribute('aria-pressed') === 'true' ? `Now playing · ${v.time}` : v.time;
+  }
+
+  /** The orientation filter: every item with a version in the wanted orientation shows it; an
+   *  item recorded only in the other orientation is hidden (its <li>). */
+  function applyOrientation(player: HTMLElement) {
+    const want = wanted();
+    player.querySelectorAll<HTMLButtonElement>('[data-player-item][data-versions]').forEach((item) => {
+      const v = versionsOf(item)[want];
+      if (item.parentElement) item.parentElement.hidden = !v;
+      if (v && item.dataset.orient !== want) setVersion(item, want, v);
+    });
+  }
+
+  const isShown = (item: HTMLElement) => !item.parentElement?.hidden;
+
+  const activePanel = (player: HTMLElement) =>
+    player.querySelector<HTMLElement>('[data-player-panel]:not([hidden])');
+
+  const shownItems = (panel: HTMLElement | null) =>
+    Array.from(panel?.querySelectorAll<HTMLButtonElement>('[data-player-item]') ?? []).filter(isShown);
+
+  /** The item to show after the filter changed: the selected one if it is still listed (now in the
+   *  wanted version), otherwise the first listed one. Its button takes the roving tabindex. */
+  function itemAfterFilter(player: HTMLElement): HTMLButtonElement | undefined {
+    const selected = selectedItem(player);
+    const items = shownItems(activePanel(player));
+    const item = selected && isShown(selected) ? selected : items[0];
+    items.forEach((other) => other.setAttribute('tabindex', other === item ? '0' : '-1'));
+    return item;
+  }
+
+  /** The switch shows the wanted orientation; one the current list has no video in is disabled
+   *  (never the case in the current data — every list has both). */
+  function syncSwitch(player: HTMLElement) {
+    const control = switchOf(player);
+    if (!control) return;
+    const current = wanted();
+    const items = Array.from(activePanel(player)?.querySelectorAll<HTMLElement>('[data-player-item]') ?? []);
+    control.querySelectorAll<HTMLButtonElement>('[data-orient-option]').forEach((option) => {
+      const orientation = option.dataset.orientOption as Orientation;
+      const on = orientation === current;
+      const note = option.querySelector<HTMLElement>('[data-orient-note]');
+      option.setAttribute('aria-checked', String(on));
+      option.setAttribute('tabindex', on ? '0' : '-1');
+      if (items.some((item) => versionsOf(item)[orientation])) {
+        option.removeAttribute('aria-disabled');
+        delete option.dataset.tip;
+        if (note) note.textContent = '';
+      } else {
+        const tip = `Not recorded in ${ORIENTATION_NAME[orientation].toLowerCase()}`;
+        option.setAttribute('aria-disabled', 'true');
+        option.dataset.tip = tip;
+        if (note) note.textContent = ` (${tip})`;
+      }
+    });
+  }
+
+  /** The switch: pick an orientation. The selected item restarts from 0 in that version; if it
+   *  has none, the list's first item in that orientation is loaded instead. */
+  function initSwitch(player: HTMLElement) {
+    const control = switchOf(player);
+    if (!control) return;
+    const options = Array.from(control.querySelectorAll<HTMLButtonElement>('[data-orient-option]'));
+    const choose = (option: HTMLButtonElement) => {
+      const orientation = option.dataset.orientOption as Orientation;
+      if (option.getAttribute('aria-disabled') === 'true' || orientation === wanted()) return;
+      preferred = orientation;
+      applyOrientation(player);
+      const item = itemAfterFilter(player);
+      if (item) load(player, item);
+    };
+    options.forEach((option, index) => {
+      option.addEventListener('click', () => choose(option));
+      option.addEventListener('keydown', (event) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+        if (step === undefined) return;
+        event.preventDefault();
+        const next = options[(index + step + options.length) % options.length];
+        if (next.getAttribute('aria-disabled') === 'true') return;
+        choose(next);
+        next.focus();
+      });
+    });
+  }
+
+  /** Loads one item into the video, paused: it starts only when the visitor presses play. */
+  function load(player: HTMLElement, item: HTMLButtonElement) {
+    const video = player.querySelector<HTMLVideoElement>('[data-player-video]');
+    const stage = player.querySelector<HTMLElement>('[data-player-stage]');
+    if (!video || !stage) return;
+
+    player.querySelectorAll<HTMLButtonElement>('[data-player-item]').forEach((other) => {
+      const selected = other === item;
+      other.setAttribute('aria-pressed', String(selected));
+      const label = other.querySelector<HTMLElement>('[data-item-time]');
+      if (label) label.textContent = selected ? `Now playing · ${other.dataset.time}` : (other.dataset.time ?? '');
+    });
+
+    const { src = '', poster = '', width = '16', height = '9' } = item.dataset;
+    const hasAudio = item.dataset.audio !== undefined;
+    const frame = player.querySelector<HTMLElement>('[data-player-frame]');
+    const snap = player.querySelector<HTMLCanvasElement>('[data-player-snap]');
+    // 1. Shape first: the frame takes this video's own aspect ratio inside the unchanged stage,
+    //    then the new poster as the frame background and backdrop.
+    const ar = (Number(width) / Number(height)).toFixed(4);
+    const sameShape = stage.style.getPropertyValue('--ar').trim() === ar;
+    stage.style.setProperty('--ar', ar);
+    if (frame && poster) frame.style.backgroundImage = `url('${poster}')`;
+    const backdrop = stage.querySelector<HTMLImageElement>('[data-stage-bd]');
+    if (backdrop && poster) backdrop.src = poster;
+    const title = video.getAttribute('aria-label')?.split(': ')[0];
+    if (title && item.dataset.label) video.setAttribute('aria-label', `${title}: ${item.dataset.label}`);
+    // Silent videos are muted and their volume control is hidden.
+    video.muted = !hasAudio;
+    video.toggleAttribute('data-no-audio', !hasAudio);
+    if (video.dataset.src !== src || !video.getAttribute('src')) {
+      // 2. Keep the current picture: snapshot the playing frame onto the canvas on top.
+      //    Only between videos of the same shape; otherwise the new poster shows straight away.
+      const hadPicture = video.readyState >= 2 && video.videoWidth > 0;
+      snap?.classList.remove('is-shown');
+      if (snap && hadPicture && sameShape) {
+        snap.width = video.videoWidth;
+        snap.height = video.videoHeight;
+        try {
+          snap.getContext('2d')?.drawImage(video, 0, 0, snap.width, snap.height);
+          snap.classList.add('is-shown');
+        } catch {
+          snap.classList.remove('is-shown');
+        }
+      }
+      // 3. Swap the source; 4. fade the snapshot out once the new video can show a frame.
+      video.poster = poster;
+      video.dataset.src = src;
+      video.src = src;
+      video.preload = 'metadata';
+      if (snap?.classList.contains('is-shown')) {
+        video.addEventListener(
+          'loadeddata',
+          () => {
+            if (reducedMotion.matches) snap.style.transition = 'none';
+            snap.classList.remove('is-shown');
+          },
+          { once: true },
+        );
+      }
+    }
+    if (player.dataset.oriented !== undefined) syncSwitch(player);
+  }
+
+  /** Roving focus with the arrow keys inside a group of buttons (skipping filtered-out items). */
+  function arrowKeys(all: HTMLButtonElement[]) {
+    all.forEach((button) => {
+      button.addEventListener('keydown', (event) => {
+        const buttons = all.filter(isShown);
+        const index = buttons.indexOf(button);
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+        const jump = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : undefined;
+        if (step === undefined && jump === undefined) return;
+        event.preventDefault();
+        const next = buttons[jump ?? (index + step! + buttons.length) % buttons.length];
+        all.forEach((other) => other.setAttribute('tabindex', other === next ? '0' : '-1'));
+        next.focus();
+        next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+    });
+  }
+
+  function initPlayer(player: Player) {
+    if (player.playerReady) return;
+    player.playerReady = true;
+
+    const panels = Array.from(player.querySelectorAll<HTMLElement>('[data-player-panel]'));
+
+    // Commercial players: every item takes the wanted orientation. A page player that is already
+    // loaded switches its video if the server-rendered (landscape) one is not the wanted one.
+    if (player.dataset.oriented !== undefined) {
+      applyOrientation(player);
+      initSwitch(player);
+      const item = itemAfterFilter(player);
+      const video = player.querySelector<HTMLVideoElement>('[data-player-video]');
+      // (Its video starts with preload="none", so a phone never fetches the landscape one.)
+      if (item && video?.getAttribute('src') && video.dataset.src !== item.dataset.src) load(player, item);
+      else {
+        if (item && item.getAttribute('aria-pressed') !== 'true') load(player, item);
+        if (video) video.preload = 'metadata';
+        syncSwitch(player);
+      }
+    }
+
+    // The Gallery's Highlights / Full tabs: show that list and load its first video (paused).
+    player.addEventListener('player:list', (event) => {
+      const key = (event as CustomEvent<{ key: string }>).detail?.key;
+      const panel = panels.find((candidate) => candidate.dataset.playerPanel === key);
+      if (!panel || !panel.hidden) return;
+      panels.forEach((other) => (other.hidden = other !== panel));
+      const items = shownItems(panel);
+      items.forEach((item, index) => item.setAttribute('tabindex', index === 0 ? '0' : '-1'));
+      player.querySelector<HTMLVideoElement>('[data-player-video]')?.pause();
+      if (items[0]) load(player, items[0]);
+    });
+
+    panels.forEach((panel) => {
+      const items = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-player-item]'));
+      items.forEach((item) =>
+        item.addEventListener('click', () => {
+          items.forEach((other) => other.setAttribute('tabindex', other === item ? '0' : '-1'));
+          load(player, item);
+        }),
+      );
+      arrowKeys(items);
+    });
+
+    // Sheet players: load the selected video (paused) when the sheet shows this project.
+    // Single-video players have no playlist buttons, so the video element itself is the source of truth.
+    player.addEventListener('player:activate', () => {
+      // The orientation may have been changed in another project's player meanwhile.
+      if (player.dataset.oriented !== undefined) applyOrientation(player);
+      const item = player.dataset.oriented !== undefined ? itemAfterFilter(player) : selectedItem(player);
+      if (item) {
+        load(player, item);
+        return;
+      }
+      const video = player.querySelector<HTMLVideoElement>('[data-player-video]');
+      if (video && !video.getAttribute('src')) video.src = video.dataset.src ?? '';
+    });
+    player.addEventListener('player:deactivate', () => {
+      player.querySelector<HTMLVideoElement>('[data-player-video]')?.pause();
+    });
+  }
+
+  const initPlayers = () => document.querySelectorAll<Player>('[data-player]').forEach(initPlayer);
+
+  initPlayers();
+  document.addEventListener('astro:page-load', initPlayers);
+</script>

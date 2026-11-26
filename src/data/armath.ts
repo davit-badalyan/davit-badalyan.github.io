@@ -1,0 +1,3609 @@
+// Armath AI projects (Dec 2020 – Jun 2022). Content: armath-ai-projects-final.xlsx.
+// Media lives in the separate repo davit-badalyan/portfolio-media-armath-ai (GitHub Pages),
+// one folder per slug: build URLs as `${armathMediaBase}${slug}/${src}`.
+// Every playthrough was recorded in portrait AND landscape: clips/full are scenario items with a
+// `portrait` and/or `landscape` version (a few have only one). Screenshots: 3 landscape + 3 portrait.
+
+import type { Project } from "./personal";
+
+export const armathMediaBase = "https://davit-badalyan.github.io/portfolio-media-armath-ai/";
+
+export type MediaVideo = { src: string; poster: string; width: number; height: number; duration: number; hasAudio: boolean };
+export type OrientedVideo = { label: string; portrait?: MediaVideo; landscape?: MediaVideo };
+
+export type CommercialProject = Omit<Project, "media" | "links"> & {
+  company: string;
+  genre?: string;
+  /** Store name of the game (the one a playable advertises, or the game itself). */
+  game: string;
+  links: Project["links"] & { website?: string };
+  media: {
+    /** Shape of the cover / loop: Armath AI landscape, Cassette LLC portrait. */
+    orientation: "landscape" | "portrait";
+    cover: { src: string; width: number; height: number };
+    loop: { src: string; width: number; height: number; duration: number };
+    /** Highlights: key moments, each cut from both orientations of the same playthrough. */
+    clips: OrientedVideo[];
+    /** Full: every recorded playthrough (Win 1, Lose 2, Gameplay, …). */
+    full: OrientedVideo[];
+    screenshots: { src: string; width: number; height: number; orientation: "portrait" | "landscape" }[];
+  };
+};
+
+export const armathProjects: CommercialProject[] = [
+  {
+    "slug": "candy-crush-saga-playable-ad",
+    "title": "Candy Crush Saga Playable Ad",
+    "context": "Armath AI",
+    "year": "2022",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Match-3",
+    "game": "Candy Crush Saga",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "PixiJS",
+      "Spine"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Candy Crush Saga, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "A timed Match-3 level with the game's characters, ending in a celebration on a win or a Try Again card on a loss.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/candy-crush-saga/id553834731",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.king.candycrushsaga&hl=en&pli=1"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Match-3 Gameplay",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Win Sequence",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 12.9,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 12.92,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Out of Moves",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.92,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.9,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Win",
+          "portrait": {
+            "src": "full/w1-portrait.mp4",
+            "poster": "full/w1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 25.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w1-landscape.mp4",
+            "poster": "full/w1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 24.01,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose 1",
+          "portrait": {
+            "src": "full/l1-portrait.mp4",
+            "poster": "full/l1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 25.02,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/l1-landscape.mp4",
+            "poster": "full/l1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 24.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose 2",
+          "portrait": {
+            "src": "full/l2-portrait.mp4",
+            "poster": "full/l2-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 24.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/l2-landscape.mp4",
+            "poster": "full/l2-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 24.07,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "candy-crush-soda-saga-playable-ad",
+    "title": "Candy Crush Soda Saga Playable Ad",
+    "context": "Armath AI",
+    "year": "2022",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Puzzle",
+    "game": "Candy Crush Soda Saga",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "PixiJS",
+      "Spine"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Candy Crush Soda Saga, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "A timed Pull-the-Pin puzzle: pull the pins in the right order to get the candies to the characters, with separate win and lose endings.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/candy-crush-soda-saga/id850417475",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.king.candycrushsodasaga&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 640
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 640,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Pull the Pins",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1320,
+            "duration": 12.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1760,
+            "height": 880,
+            "duration": 12.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Win: Free the Candies",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1320,
+            "duration": 10.9,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1760,
+            "height": 880,
+            "duration": 11.92,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose: Try Again",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1320,
+            "duration": 12.9,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1760,
+            "height": 880,
+            "duration": 11.4,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Win 1",
+          "portrait": {
+            "src": "full/w1-portrait.mp4",
+            "poster": "full/w1-portrait.jpg",
+            "width": 660,
+            "height": 1320,
+            "duration": 22.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w1-landscape.mp4",
+            "poster": "full/w1-landscape.jpg",
+            "width": 1760,
+            "height": 880,
+            "duration": 23.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Win 2",
+          "portrait": {
+            "src": "full/w2-portrait.mp4",
+            "poster": "full/w2-portrait.jpg",
+            "width": 660,
+            "height": 1320,
+            "duration": 23.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w2-landscape.mp4",
+            "poster": "full/w2-landscape.jpg",
+            "width": 1760,
+            "height": 880,
+            "duration": 24.01,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose 1",
+          "portrait": {
+            "src": "full/l1-portrait.mp4",
+            "poster": "full/l1-portrait.jpg",
+            "width": 660,
+            "height": 1320,
+            "duration": 22.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/l1-landscape.mp4",
+            "poster": "full/l1-landscape.jpg",
+            "width": 1760,
+            "height": 880,
+            "duration": 20.51,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose 2",
+          "portrait": {
+            "src": "full/l2-portrait.mp4",
+            "poster": "full/l2-portrait.jpg",
+            "width": 660,
+            "height": 1320,
+            "duration": 23.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/l2-landscape.mp4",
+            "poster": "full/l2-landscape.jpg",
+            "width": 1760,
+            "height": 880,
+            "duration": 23.0,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1760,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1760,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1760,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1320
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1320
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1320
+        }
+      ]
+    }
+  },
+  {
+    "slug": "gardenscapes-playable-ad",
+    "title": "Gardenscapes Playable Ad",
+    "context": "Armath AI",
+    "year": "2022",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Puzzle",
+    "game": "Gardenscapes",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "PixiJS",
+      "Spine"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Gardenscapes, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "A room-by-room rescue puzzle inside a snowy house, with separate win and lose endings that lead to the install card.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/gardenscapes/id1105855019",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.playrix.gardenscapes&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Save Austin",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Win End Card",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.57,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.4,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose End Card",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.4,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.1,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Win",
+          "portrait": {
+            "src": "full/w1-portrait.mp4",
+            "poster": "full/w1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 40.35,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w1-landscape.mp4",
+            "poster": "full/w1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 39.21,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose",
+          "portrait": {
+            "src": "full/l1-portrait.mp4",
+            "poster": "full/l1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 39.21,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/l1-landscape.mp4",
+            "poster": "full/l1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 44.91,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "snake-io-playable-ad",
+    "title": "Snake.io Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Arcade",
+    "game": "Snake.io",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Snake.io, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "A real-time Snake.io round played with an on-screen joystick: collect dots, eat other snakes and grow, with win and lose endings.",
+    "links": {
+      "appStore": "https://apps.apple.com/gr/app/snake-io-fun-online-snake/id1104692136",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.amelosinteractive.snake&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Collect & Grow",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Great Job!",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.9,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 12.3,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "You Lost",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 11.92,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.4,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Win 1",
+          "portrait": {
+            "src": "full/w1-portrait.mp4",
+            "poster": "full/w1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 34.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w1-landscape.mp4",
+            "poster": "full/w1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 24.38,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Win 2",
+          "portrait": {
+            "src": "full/w2-portrait.mp4",
+            "poster": "full/w2-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 25.52,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose 1",
+          "portrait": {
+            "src": "full/l1-portrait.mp4",
+            "poster": "full/l1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 23.02,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/l1-landscape.mp4",
+            "poster": "full/l1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 22.52,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose 2",
+          "landscape": {
+            "src": "full/l2-landscape.mp4",
+            "poster": "full/l2-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 23.01,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "two-dots-playable-ad",
+    "title": "Two Dots Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Puzzle",
+    "game": "Two Dots",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Two Dots, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "A minimalist drawing puzzle: trace the missing line to complete the shape, with Win and Fail endings.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/two-dots-connect-the-colors/id880178264",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.weplaydots.twodotsandroid&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Draw the Missing Line",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 9.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 9.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Win",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 11.4,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.9,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Fail & Retry",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 16.95,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 15.9,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Win",
+          "portrait": {
+            "src": "full/w1-portrait.mp4",
+            "poster": "full/w1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 25.51,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w1-landscape.mp4",
+            "poster": "full/w1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 24.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose",
+          "portrait": {
+            "src": "full/l1-portrait.mp4",
+            "poster": "full/l1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 31.04,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/l1-landscape.mp4",
+            "poster": "full/l1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 28.01,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "idle-farm-tycoon-playable-ad",
+    "title": "Idle Farm Tycoon Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Idle / Tycoon",
+    "game": "Idle Farm Tycoon - Merge Game",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Idle Farm Tycoon, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "Merge crops and vehicles to grow the farm's income, in two playthroughs with different end cards.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/idle-farm-tycoon-merge-game/id1531074008",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.fancyelephant.idlemergetycoon&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Merge the Trucks",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 12.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 12.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Keep Farming",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 9.4,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 8.92,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Well Done!",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 8.9,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 8.9,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Round 1 · Keep Farming",
+          "portrait": {
+            "src": "full/w1-portrait.mp4",
+            "poster": "full/w1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 28.51,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w1-landscape.mp4",
+            "poster": "full/w1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 27.02,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Round 2 · Well Done!",
+          "portrait": {
+            "src": "full/w2-portrait.mp4",
+            "poster": "full/w2-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 18.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w2-landscape.mp4",
+            "poster": "full/w2-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 21.0,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "beat-maker-pro-playable-ad",
+    "title": "Beat Maker Pro Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Music",
+    "game": "Beat Maker Pro: DJ Drum Pad",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Beat Maker Pro, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "Tap the glowing pads in rhythm to fill the track, then pick the next song on the end card.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/beat-maker-pro-music-game/id1362013798",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.mwm.sampler&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Tutorial & Beat Pads",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 13.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 13.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Choose Your Next Song",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 13.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 13.0,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Gameplay",
+          "portrait": {
+            "src": "full/g1-portrait.mp4",
+            "poster": "full/g1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 32.51,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g1-landscape.mp4",
+            "poster": "full/g1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 32.71,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "idle-firefighter-playable-ad",
+    "title": "Idle Firefighter Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Idle / Tycoon",
+    "game": "Idle Firefighter",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Idle Firefighter, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "Build up a fire station by buying fire trucks, levelling up and hiring a captain, ending with the call to become the next fire chief.",
+    "links": {
+      "appStore": "https://apps.apple.com/uy/app/idle-firefighter-tycoon/id1560178364",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.handsomeoldtree.idlefirefightertycoon&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Upgrade the Fire Department",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 12.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 12.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Expand the Station",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 12.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 12.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Become the Fire Chief",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 9.9,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 9.92,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Gameplay",
+          "portrait": {
+            "src": "full/g1-portrait.mp4",
+            "poster": "full/g1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 51.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g1-landscape.mp4",
+            "poster": "full/g1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 48.01,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "solitaire-playable-ad",
+    "title": "Solitaire Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Card",
+    "game": "Solitaire, Klondike Card Games",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser",
+      "Spine"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Solitaire, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "A short Klondike Solitaire round in an underwater setting, played through two different card sequences.",
+    "links": {
+      "appStore": "https://apps.apple.com/fj/app/solitaire-klondike-card-games/id6443760633",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.solitaire.daily.challenge.card.game&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Tap to Start",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Clear the Board",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 11.9,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 11.6,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Quick Win",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 12.9,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 12.9,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Round 1 · Clear the Board",
+          "portrait": {
+            "src": "full/g1-portrait.mp4",
+            "poster": "full/g1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 21.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g1-landscape.mp4",
+            "poster": "full/g1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 25.72,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Round 2 · Quick Win",
+          "portrait": {
+            "src": "full/g2-portrait.mp4",
+            "poster": "full/g2-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 18.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g2-landscape.mp4",
+            "poster": "full/g2-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 17.0,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "bingo-journey-playable-ad",
+    "title": "Bingo Journey Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Bingo",
+    "game": "Bingo Journey",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser",
+      "Spine"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Bingo Journey, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "Mark the called numbers to get Bingo and help the character travel to Paris, in two playthroughs.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/bingo-journey-live-bingo-games/id1442895889",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.bingo.scape.android.free&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Help Bingo Reach Paris",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 9.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 9.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Daub the Numbers",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 9.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 8.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Bingo & Paris",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 9.92,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 8.9,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Round 1 · Bingo to Paris",
+          "portrait": {
+            "src": "full/g1-portrait.mp4",
+            "poster": "full/g1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 22.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g1-landscape.mp4",
+            "poster": "full/g1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 24.51,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Round 2 · Faster Bingo",
+          "portrait": {
+            "src": "full/g2-portrait.mp4",
+            "poster": "full/g2-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 29.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g2-landscape.mp4",
+            "poster": "full/g2-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 25.02,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "kings-throne-playable-ad",
+    "title": "King's Throne Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Story",
+    "game": "King's Throne: Royal Delights",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser",
+      "Spine"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for King's Throne, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "A story-driven choice: pick a maiden and send her the right gift, with two win and two lose outcomes.",
+    "links": {
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.ksrgland.goat&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Choose a Maiden",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 9.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 11.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Send the Right Gift",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 7.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 6.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Wrong Gift: She Ran Away",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 12.9,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 12.62,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Win 1",
+          "portrait": {
+            "src": "full/w1-portrait.mp4",
+            "poster": "full/w1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 22.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w1-landscape.mp4",
+            "poster": "full/w1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 21.01,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Win 2",
+          "portrait": {
+            "src": "full/w2-portrait.mp4",
+            "poster": "full/w2-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 24.51,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w2-landscape.mp4",
+            "poster": "full/w2-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 22.51,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose 1",
+          "portrait": {
+            "src": "full/l1-portrait.mp4",
+            "poster": "full/l1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 26.02,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/l1-landscape.mp4",
+            "poster": "full/l1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 26.7,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose 2",
+          "portrait": {
+            "src": "full/l2-portrait.mp4",
+            "poster": "full/l2-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 23.02,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/l2-landscape.mp4",
+            "poster": "full/l2-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 26.88,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "design-star-room-makeover-playable-ad",
+    "title": "Design Star Room Makeover Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Home Design",
+    "game": "Home Design Star",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Design Star, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "Redecorate an attic room by choosing furniture and materials within a budget.",
+    "links": {
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.cookapps.redesignstar.homemakeover&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Design Within the Budget",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Swap the Materials",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 11.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 11.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "End Card",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 7.92,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 7.92,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Gameplay",
+          "portrait": {
+            "src": "full/g1-portrait.mp4",
+            "poster": "full/g1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 33.02,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g1-landscape.mp4",
+            "poster": "full/g1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 32.02,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "word-pearls-playable-ad",
+    "title": "Word Pearls Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Word Puzzle",
+    "game": "Word Pearls: Word Games",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Word Pearls, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "Pick a category and connect the bubbles to complete the words, played in the Nature, Pop Culture and Science categories.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/word-pearls-word-games/id1467451327",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.oakgames.wordgame&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Nature Round",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 12.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 12.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Pop Culture Round",
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 11.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Science Round",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 11.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Well Done!",
+          "portrait": {
+            "src": "clips/04-portrait.mp4",
+            "poster": "clips/04-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 9.98,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/04-landscape.mp4",
+            "poster": "clips/04-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 9.2,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Nature",
+          "portrait": {
+            "src": "full/nat-portrait.mp4",
+            "poster": "full/nat-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 27.1,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/nat-landscape.mp4",
+            "poster": "full/nat-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 27.29,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Pop Culture",
+          "landscape": {
+            "src": "full/pop-landscape.mp4",
+            "poster": "full/pop-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 26.7,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Science",
+          "portrait": {
+            "src": "full/sci-portrait.mp4",
+            "poster": "full/sci-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 26.67,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "spades-plus-playable-ad",
+    "title": "Spades Plus Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Card",
+    "game": "Spades Plus - Card Game",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Spades Plus, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "A guided Spades hand that teaches the rules (Spades are always trump, follow the suit, the highest card wins the trick) before the end card.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/spades-plus-card-game/id834185106",
+      "googlePlay": "https://play.google.com/store/apps/details?id=net.peakgames.mobile.spades.android&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Spades Are Always Trump",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Highest Card Wins",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 11.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 12.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Spades Broken",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.9,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.9,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Gameplay",
+          "portrait": {
+            "src": "full/g1-portrait.mp4",
+            "poster": "full/g1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 30.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g1-landscape.mp4",
+            "poster": "full/g1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 32.0,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "bingo-blitz-playable-ad",
+    "title": "Bingo Blitz Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Bingo",
+    "game": "Bingo Blitz - Bingo Games",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser",
+      "Spine"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Bingo Blitz, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "A fast Bingo round with Blitzy and bonus moments, ending with a mystery-prize card, in two playthroughs.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/bingo-blitz-bingo-games/id529996768",
+      "googlePlay": "https://play.google.com/store/apps/details?id=air.com.buffalo_studios.newflashbingo&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Tap the Called Numbers",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Blitzy Power-Ups",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 7.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 7.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Bingo & Mystery Prize",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 9.22,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 9.9,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Round 1 · Two Power-Ups",
+          "portrait": {
+            "src": "full/g1-portrait.mp4",
+            "poster": "full/g1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 28.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g1-landscape.mp4",
+            "poster": "full/g1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 25.8,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Round 2 · Three Power-Ups",
+          "portrait": {
+            "src": "full/g2-portrait.mp4",
+            "poster": "full/g2-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 33.32,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g2-landscape.mp4",
+            "poster": "full/g2-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 34.0,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "design-home-playable-ad",
+    "title": "Design Home Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Home Design",
+    "game": "Design Home: House Makeover",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Design Home, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "Tap the piece you love in a series of furniture match-ups to style a room, then keep exploring the catalog.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/design-home-house-makeover/id1010962391",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.crowdstar.covetHome&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Tap the Piece You Love",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 9.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "It's a Perfect Fit",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 6.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 6.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Keep Exploring",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.92,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 9.92,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Gameplay",
+          "portrait": {
+            "src": "full/g1-portrait.mp4",
+            "poster": "full/g1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 32.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g1-landscape.mp4",
+            "poster": "full/g1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 33.01,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "mobilityware-generic-playable-ad",
+    "title": "MobilityWare Card / Solitaire Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Card",
+    "game": "MobilityWare Card & Solitaire Games",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser",
+      "Spine"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for MobilityWare's Card and Solitaire Games, developed at Armath AI for their User Acquisition campaigns.",
+    "overview": "A timed Solitaire challenge for MobilityWare's card games, with two win playthroughs and one lose.",
+    "links": {
+      "website": "https://www.mobilityware.com/games/"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Tap the Cards in Order",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "You've Got a Great Brain!",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 9.92,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.1,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Fail",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.92,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 11.4,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Win 1",
+          "portrait": {
+            "src": "full/w1-portrait.mp4",
+            "poster": "full/w1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 26.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w1-landscape.mp4",
+            "poster": "full/w1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 18.2,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Win 2",
+          "portrait": {
+            "src": "full/w2-portrait.mp4",
+            "poster": "full/w2-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 25.02,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/w2-landscape.mp4",
+            "poster": "full/w2-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 23.21,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Lose",
+          "portrait": {
+            "src": "full/l1-portrait.mp4",
+            "poster": "full/l1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 27.01,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/l1-landscape.mp4",
+            "poster": "full/l1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 26.51,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "the-goldbergs-playable-ad",
+    "title": "The Goldbergs Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Arcade",
+    "game": "The Goldbergs: Back to the 80s",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for The Goldbergs, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "An 80s-style arcade game with the Goldbergs characters: jump and duck to dodge flying objects before time runs out.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/the-goldbergs-back-to-the-80s/id1479487519",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.eastsidegames.thegoldbergs&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Jump to Dodge",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Duck to Dodge",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Time's Up!",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 7.92,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 8.4,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Round 1 · Jump to Dodge",
+          "portrait": {
+            "src": "full/g1-portrait.mp4",
+            "poster": "full/g1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 45.02,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g1-landscape.mp4",
+            "poster": "full/g1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 44.51,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Round 2 · Duck to Dodge",
+          "portrait": {
+            "src": "full/g2-portrait.mp4",
+            "poster": "full/g2-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 45.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g2-landscape.mp4",
+            "poster": "full/g2-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 45.61,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "double-win-slots-playable-ad",
+    "title": "Double Win Slots Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Slots",
+    "game": "Double Win Slots Casino Game",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser",
+      "Spine"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Double Win Slots, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "A slot-machine session that builds up to a Buffalo Attack bonus and a big Victory win.",
+    "links": {
+      "appStore": "https://apps.apple.com/us/app/double-win-slots-casino-game/id1382108510",
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.huge.slots.casino.vegas.android.avidly&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Spin to Win",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 12.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 12.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Buffalo Attack",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 13.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 12.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Victory",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.22,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.9,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Gameplay",
+          "portrait": {
+            "src": "full/g1-portrait.mp4",
+            "poster": "full/g1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 48.32,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g1-landscape.mp4",
+            "poster": "full/g1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 47.01,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  },
+  {
+    "slug": "design-star-design-battle-playable-ad",
+    "title": "Design Star Design Battle Playable Ad",
+    "context": "Armath AI",
+    "year": "2021",
+    "detailLevel": "card",
+    "canShow": "video-only",
+    "role": "HTML5 Games & Playable Ads Developer",
+    "team": "Small Team",
+    "type": "Playable Ad",
+    "genre": "Home Design",
+    "game": "Home Design Star",
+    "platform": "Ad Networks",
+    "company": "Armath AI",
+    "tech": [
+      "JavaScript",
+      "TypeScript",
+      "Phaser",
+      "Spine"
+    ],
+    "aiTools": [],
+    "description": "An interactive Playable Ad for Design Star, developed at Armath AI for the game's User Acquisition campaigns.",
+    "overview": "A story-led design battle: help the couple design their baby's room and win the vote against a rival, in two variants (vs Her and vs Him).",
+    "links": {
+      "googlePlay": "https://play.google.com/store/apps/details?id=com.cookapps.redesignstar.homemakeover&hl=en"
+    },
+    "media": {
+      "orientation": "landscape",
+      "cover": {
+        "src": "cover.jpg",
+        "width": 1280,
+        "height": 590
+      },
+      "loop": {
+        "src": "loop.mp4",
+        "width": 1280,
+        "height": 590,
+        "duration": 5.0
+      },
+      "clips": [
+        {
+          "label": "Story Intro",
+          "portrait": {
+            "src": "clips/01-portrait.mp4",
+            "poster": "clips/01-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 9.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/01-landscape.mp4",
+            "poster": "clips/01-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 9.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Pick Your Design",
+          "portrait": {
+            "src": "clips/02-portrait.mp4",
+            "poster": "clips/02-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 10.0,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/02-landscape.mp4",
+            "poster": "clips/02-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 10.0,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Win the Vote",
+          "portrait": {
+            "src": "clips/03-portrait.mp4",
+            "poster": "clips/03-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 7.55,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "clips/03-landscape.mp4",
+            "poster": "clips/03-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 7.65,
+            "hasAudio": true
+          }
+        }
+      ],
+      "full": [
+        {
+          "label": "Battle vs Her",
+          "portrait": {
+            "src": "full/g1-portrait.mp4",
+            "poster": "full/g1-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 30.66,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g1-landscape.mp4",
+            "poster": "full/g1-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 31.76,
+            "hasAudio": true
+          }
+        },
+        {
+          "label": "Battle vs Him",
+          "portrait": {
+            "src": "full/g2-portrait.mp4",
+            "poster": "full/g2-portrait.jpg",
+            "width": 660,
+            "height": 1432,
+            "duration": 31.02,
+            "hasAudio": true
+          },
+          "landscape": {
+            "src": "full/g2-landscape.mp4",
+            "poster": "full/g2-landscape.jpg",
+            "width": 1912,
+            "height": 880,
+            "duration": 31.0,
+            "hasAudio": true
+          }
+        }
+      ],
+      "screenshots": [
+        {
+          "src": "screenshots/01.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/02.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/03.jpg",
+          "orientation": "landscape",
+          "width": 1912,
+          "height": 880
+        },
+        {
+          "src": "screenshots/04.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/05.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        },
+        {
+          "src": "screenshots/06.jpg",
+          "orientation": "portrait",
+          "width": 660,
+          "height": 1432
+        }
+      ]
+    }
+  }
+];

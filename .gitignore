@@ -1,0 +1,14 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# macOS-specific files
+.DS_Store
+
+# local-only folders (kept on disk, never committed or published)
+docs/
+private/

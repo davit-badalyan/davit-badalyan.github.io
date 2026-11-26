@@ -1,0 +1,49 @@
+---
+// "Download CV" button: optional download arrow, label, and the file format in a lighter weight
+// ("· PDF"). No file size: browsers and Finder count KB differently, so no number matches both.
+// Primary with the arrow on About / Contact; secondary without it next to "Explore" on Work.
+import { profile } from '../data/site';
+import { withBase } from '../utils/paths';
+import Icon from './Icon.astro';
+
+interface Props {
+  variant?: 'primary' | 'secondary';
+  icon?: boolean;
+  class?: string;
+}
+
+const { variant = 'primary', icon = true, class: className } = Astro.props;
+---
+
+<a class:list={['btn cv-btn', `btn--${variant}`, className]} href={withBase(profile.cvPath)} download>
+  {icon && <Icon name="download" />}
+  <span class="cv-btn__label">Download CV</span>{' '}
+  <span class="cv-btn__meta"><span class="cv-btn__dot" aria-hidden="true">·</span>PDF</span>
+</a>
+
+<style>
+  /* Always one line: "Download CV · PDF". */
+  .cv-btn {
+    white-space: nowrap;
+  }
+
+  .cv-btn__label,
+  .cv-btn__meta {
+    white-space: nowrap;
+  }
+
+  /* "Download CV · PDF": the button's 10px gap (meant for the icon) is cancelled before the
+     meta, and the dot gets the same padding on both sides, so the space before and after it is
+     equal. */
+  .cv-btn__meta {
+    display: inline-flex;
+    align-items: baseline;
+    margin-left: -10px;
+    font-weight: 400;
+    opacity: 0.78;
+  }
+
+  .cv-btn__dot {
+    padding-inline: 0.4em;
+  }
+</style>

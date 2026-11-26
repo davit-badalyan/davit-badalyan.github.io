@@ -1,0 +1,514 @@
+---
+// Commercial work, one row per company; one row open at a time (Playrix by default, or the
+// company named in the URL hash: /#armath-ai opens Armath AI, /#cassette-llc Cassette LLC — the
+// About page links there).
+// A company with projects on the site (Cassette LLC, Armath AI) shows a grid of project cards — the same cards
+// and columns as Personal Projects; they open in the project sheet. The first 6 show; a compact
+// centred More / Less toggle shows and hides the rest (it collapses again whenever the company's
+// row closes, e.g. when another company opens). Without JavaScript all cards are visible and
+// the toggle is hidden. The others keep the "coming soon" note.
+import { companies } from '../data/site';
+import { cardFrameAr, commercialVisible } from '../utils/personal';
+import { projectsText } from '../utils/projects';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import ProjectCard from './ProjectCard.astro';
+
+const defaultOpenId = 'playrix';
+/** Cards shown while collapsed ("More" shows the rest). */
+const INITIAL = 6;
+---
+
+<div class="companies" data-accordion>
+  <div class="companies__columns" aria-hidden="true">
+    <span>Company</span>
+    <span>Role</span>
+    <span>Period</span>
+    <span>Duration</span>
+    <span>Projects</span>
+    <span></span>
+  </div>
+
+  {
+    companies.map((company) => {
+      const isOpen = company.id === defaultOpenId;
+      const panelId = `company-panel-${company.id}`;
+      const buttonId = `company-button-${company.id}`;
+      const countText = projectsText(company);
+      const projects = commercialVisible.filter((project) => project.company === company.name);
+      return (
+        <div class="company" id={company.id}>
+          <h3 class="company__heading">
+            <button
+              type="button"
+              id={buttonId}
+              class="company__toggle"
+              aria-expanded={isOpen ? 'true' : 'false'}
+              aria-controls={panelId}
+              data-company={company.id}
+              aria-label={`${company.name}, ${company.role}, ${company.period}, ${company.duration}, ${countText}`}
+              data-accordion-toggle
+            >
+              <span class="company__info">
+                <span class="company__co">
+                  <Logo slug={company.logo} size={28} />
+                  <span class="company__name">{company.name}</span>
+                </span>
+                <span class="company__role">{company.role}</span>
+                <span class="company__meta">
+                  <span class="company__period">{company.period}</span>{' '}
+                  <span class="company__duration">{company.duration}</span>{' '}
+                  <span class="company__count">{countText}</span>
+                </span>
+              </span>
+              <span class="company__chevron">
+                <Icon name="chevron" size={16} />
+              </span>
+            </button>
+          </h3>
+          <div id={panelId} class:list={['company__panel', { 'is-open': isOpen }]} role="region" aria-labelledby={buttonId}>
+            <div class="company__panel-inner">
+              {projects.length > 0 ? (
+                <div class="company__projects" data-more-grid>
+                  <ul
+                    class="projects-grid company__grid"
+                    id={`company-grid-${company.id}`}
+                    aria-label={`${company.name} projects`}
+                  >
+                    {projects.map((project, index) => (
+                      <li data-more-item={index >= INITIAL ? '' : undefined}>
+                        <ProjectCard project={project} frameAr={cardFrameAr(project)} />
+                      </li>
+                    ))}
+                  </ul>
+                  {projects.length > INITIAL && (
+                    <button
+                      type="button"
+                      class="btn btn--secondary company__more"
+                      aria-expanded="false"
+                      aria-controls={`company-grid-${company.id}`}
+                      hidden
+                      data-more-button
+                    >
+                      <span data-more-label>More</span>
+                      <Icon name="chevron" size={16} class="company__more-icon" />
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p class="pending-note">Project videos and details are coming soon.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    })
+  }
+</div>
+
+<style>
+  .companies {
+    --columns: minmax(0, 1.5fr) minmax(0, 1.9fr) 168px 104px minmax(0, 0.9fr) 44px;
+  }
+
+  .companies__columns {
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .company {
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 16px;
+  }
+
+  .company__heading {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .company__toggle {
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: 16px;
+    align-items: center;
+    width: 100%;
+    min-height: 72px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+  }
+
+  .company__toggle:hover {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    .company__toggle:hover .company__name {
+      color: var(--accent);
+    }
+  }
+
+  /* Desktop: info spans flatten into the grid columns. */
+  .company__info,
+  .company__meta {
+    display: contents;
+  }
+
+  /* 28px logo + 12px gap before the name; other lines and the panel are indented to the name. */
+  .company__co {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .company__name {
+    min-width: 0;
+    font-size: 19px;
+    font-weight: 500;
+    transition: color 200ms ease;
+  }
+
+  /* Text is indented to the name (40px). The inner box reaches 6px past the row on both sides
+     (cancelled by its padding), so a card's focus ring (2px + 3px offset) is not clipped. */
+  .company__panel-inner {
+    margin-inline: -6px;
+    padding-inline: 46px 6px;
+  }
+
+  /* The project grid uses the full row width, so its columns match Personal Projects. */
+  .company__projects {
+    margin-left: -40px;
+  }
+
+  .company__grid {
+    margin-top: 8px;
+  }
+
+  /* More / Less: a regular secondary button, centred under the grid; the chevron turns up
+     while expanded. */
+  .company__more {
+    display: flex;
+    width: fit-content;
+    margin: 24px auto 0;
+  }
+
+  .company__more[hidden] {
+    display: none;
+  }
+
+  .company__more :global(.company__more-icon) {
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .company__more[aria-expanded='true'] :global(.company__more-icon) {
+    transform: rotate(180deg);
+  }
+
+  /* Cards shown by "More" fade in (not with reduced motion). */
+  .company__grid > li.is-revealed {
+    animation: more-in 280ms var(--ease-out) both;
+  }
+
+  @keyframes more-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .company__more :global(.company__more-icon) {
+      transition: none;
+    }
+
+    .company__grid > li.is-revealed {
+      animation: none;
+    }
+  }
+
+  /* Opened from the URL hash: no animation, so the scroll lands on the row's final position. */
+  .company__panel.is-instant {
+    transition: none;
+  }
+
+  .company__role {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .company__period,
+  .company__duration,
+  .company__count {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .company__chevron {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    justify-self: end;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--text);
+    transition:
+      transform 360ms var(--ease-out),
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .company__toggle[aria-expanded='true'] .company__chevron {
+    transform: rotate(180deg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Open/close: the grid row animates 0fr ↔ 1fr and the inner wrapper clips the content.
+     A closed panel is also visibility: hidden (after the close animation), so its content
+     is out of the tab order and the accessibility tree. */
+  .company__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 360ms var(--ease-out),
+      visibility 0s linear 360ms;
+  }
+
+  .company__panel.is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+      grid-template-rows 360ms var(--ease-out),
+      visibility 0s;
+  }
+
+  /* Spacing is margins on the children, not padding, so a closed panel is truly 0px tall. */
+  .company__panel-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .company__panel-inner > :first-child {
+    margin-top: 4px;
+  }
+
+  .company__panel-inner > :last-child {
+    margin-bottom: 28px;
+  }
+
+  /* Below 1024: each row stacks name, role, then one meta line. */
+  @media (max-width: 1023.98px) {
+    .companies__columns {
+      display: none;
+    }
+
+    .company__toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 0;
+      padding: 14px 0;
+    }
+
+    .company__info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .company__meta {
+      display: block;
+    }
+
+    .company__role,
+    .company__meta {
+      padding-left: 40px;
+    }
+
+    /* "{period} · {duration} · {count} projects"; each part stays on one line,
+       so lines only break between parts (the dot stays at the end of the line). */
+    .company__period,
+    .company__duration,
+    .company__count {
+      white-space: nowrap;
+    }
+
+    .company__period::after,
+    .company__duration::after {
+      content: ' ·';
+    }
+  }
+
+  @media (max-width: 639.98px) {
+    .company__name {
+      font-size: 17px;
+    }
+
+    .company__role {
+      font-size: 14px;
+    }
+
+    .company__period,
+    .company__duration,
+    .company__count {
+      font-size: 11px;
+    }
+
+    .company__panel-inner {
+      gap: 14px;
+    }
+
+    .company__panel-inner > :first-child {
+      margin-top: 0;
+    }
+
+    .company__panel-inner > :last-child {
+      margin-bottom: 24px;
+    }
+
+    .company__grid {
+      margin-top: 4px;
+    }
+
+    .company__more {
+      margin-top: 16px;
+    }
+  }
+</style>
+
+<script>
+  // Only one row open at a time; clicking the open row closes it.
+  // Native <button>s give Enter/Space keyboard support for free.
+  // Runs right away and after every client-side navigation; each accordion is wired once.
+  function initAccordions() {
+    document.querySelectorAll<HTMLElement>('[data-accordion]').forEach((accordion) => {
+      if (accordion.dataset.accordionReady !== undefined) return;
+      accordion.dataset.accordionReady = '';
+
+      const toggles = Array.from(accordion.querySelectorAll<HTMLButtonElement>('[data-accordion-toggle]'));
+
+      /** More / Less per company grid: collapse(panel) is called when a row closes. */
+      const collapsers = new Map<HTMLElement, () => void>();
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const setOpen = (toggle: HTMLButtonElement, open: boolean) => {
+        const wasOpen = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(open));
+        const panel = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
+        panel?.classList.toggle('is-open', open);
+        // A row that closes goes back to its first cards — after the close animation, so the
+        // panel does not jump while it shrinks.
+        if (panel && wasOpen && !open) {
+          const collapse = collapsers.get(panel);
+          if (collapse) {
+            window.setTimeout(() => {
+              if (!panel.classList.contains('is-open')) collapse();
+            }, reducedMotion.matches || panel.classList.contains('is-instant') ? 0 : 380);
+          }
+        }
+      };
+
+      toggles.forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+          const wasOpen = toggle.getAttribute('aria-expanded') === 'true';
+          toggles.forEach((other) => setOpen(other, false));
+          if (!wasOpen) setOpen(toggle, true);
+        });
+      });
+
+      /** Opens one company right away (no animation) — for the URL hash and revealed cards. */
+      const openInstantly = (toggle: HTMLButtonElement) => {
+        if (toggle.getAttribute('aria-expanded') === 'true') return;
+        const panels = toggles.map((other) => document.getElementById(other.getAttribute('aria-controls') ?? ''));
+        panels.forEach((panel) => panel?.classList.add('is-instant'));
+        toggles.forEach((other) => setOpen(other, other === toggle));
+        requestAnimationFrame(() => panels.forEach((panel) => panel?.classList.remove('is-instant')));
+      };
+
+      // More / Less: with JavaScript only the first cards show until "More" is used.
+      accordion.querySelectorAll<HTMLElement>('[data-more-grid]').forEach((grid) => {
+        const button = grid.querySelector<HTMLButtonElement>('[data-more-button]');
+        const label = button?.querySelector<HTMLElement>('[data-more-label]');
+        const extra = Array.from(grid.querySelectorAll<HTMLElement>('[data-more-item]'));
+        if (!button || extra.length === 0) return;
+
+        const set = (expanded: boolean, animate: boolean) => {
+          extra.forEach((item) => {
+            item.hidden = !expanded;
+            item.classList.toggle('is-revealed', expanded && animate);
+          });
+          button.setAttribute('aria-expanded', String(expanded));
+          if (label) label.textContent = expanded ? 'Less' : 'More';
+        };
+
+        set(false, false);
+        button.hidden = false;
+
+        button.addEventListener('click', () => {
+          if (button.getAttribute('aria-expanded') !== 'true') {
+            set(true, true);
+            return;
+          }
+          // "Less": the grid shrinks above the button; scroll by the same amount so the button
+          // stays where it was on screen (instantly, so nothing jumps).
+          const before = button.getBoundingClientRect().top;
+          set(false, false);
+          const after = button.getBoundingClientRect().top;
+          window.scrollTo({ top: window.scrollY + (after - before), behavior: 'instant' });
+        });
+
+        // The sheet returns focus to a hidden card: show all first.
+        grid.addEventListener('project:reveal', () => set(true, false));
+
+        const panel = grid.closest<HTMLElement>('.company__panel');
+        if (panel) collapsers.set(panel, () => set(false, false));
+      });
+
+      // A card that has to be shown (the sheet returns focus to it): open its company first.
+      accordion.addEventListener('project:reveal', (event) => {
+        const panel = (event.target as HTMLElement).closest('.company__panel');
+        const toggle = toggles.find((candidate) => candidate.getAttribute('aria-controls') === panel?.id);
+        if (toggle) openInstantly(toggle);
+      });
+
+      // /#armath-ai, /#cassette-llc (e.g. from the About page): open that company and bring its row into view.
+      const openFromHash = () => {
+        if (!accordion.isConnected) {
+          window.removeEventListener('hashchange', openFromHash);
+          return;
+        }
+        const id = decodeURIComponent(location.hash.slice(1));
+        const toggle = toggles.find((candidate) => candidate.dataset.company === id);
+        if (!toggle) return;
+        openInstantly(toggle);
+        document.getElementById(id)?.scrollIntoView({ block: 'start' });
+      };
+      openFromHash();
+      window.addEventListener('hashchange', openFromHash);
+    });
+  }
+
+  initAccordions();
+  document.addEventListener('astro:page-load', initAccordions);
+</script>
