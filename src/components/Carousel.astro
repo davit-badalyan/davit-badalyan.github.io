@@ -1,0 +1,542 @@
+---
+// Endless carousel, shared by the home page's featured strip and every project row (Playrix, Armath AI,
+// Cassette LLC, Personal Projects; ArmNomads Games later). The default slot holds the items, each an
+// <li data-carousel-item>.
+// · kind "row": project cards, 3 visible ≥1024, 2 at 640–1023, 1 with a peek of the next below 640.
+//   Of all the rows only one moves by itself at a time (one card every 6s): the open row nearest the
+//   middle of the screen, if at least half of it is visible.
+// · kind "strip": items with their own widths (the featured strip sets them); moves by itself on its
+//   own, one item every 5s. Videos marked data-carousel-autoplay play while their item is in view.
+// Endless: the script repeats items at both ends (aria-hidden, inert, no ids, no card hooks) and, once
+// a scroll settles in a repeat, switches back to the matching real item without a visible jump, so
+// after the last item comes the first in both directions. Screen readers and keyboard users only meet
+// the real items. A carousel whose items all fit stays still, with no repeats and no controls.
+// Controls (under the track, right): "4–6 of 16", pause (aria-pressed, "Pause rotation" / "Resume
+// rotation", hidden with reduced motion), ‹ ›; swipe and scroll-snap work too.
+// Auto movement stops on mouse hover, while a card in it has keyboard focus, for 8s after the user
+// scrolls or uses an arrow, while a sheet is open, off screen, in a hidden tab, and when paused; with
+// reduced motion nothing moves by itself and no autoplay video plays.
+// Without JavaScript: a plain sideways scroller, controls hidden.
+import Icon from './Icon.astro';
+
+interface Props {
+  kind: 'row' | 'strip';
+  /** Accessible name of the carousel ("Playrix projects", "Featured projects"). */
+  label: string;
+  class?: string;
+}
+
+const { kind, label, class: className } = Astro.props;
+---
+
+<section class:list={['carousel', `carousel--${kind}`, className]} aria-roledescription="carousel" aria-label={label} data-carousel={kind}>
+  <ul class="carousel__track" data-carousel-track>
+    <slot />
+  </ul>
+  <div class="carousel__controls" hidden data-carousel-controls>
+    <span class="carousel__position" data-carousel-position></span>
+    <button type="button" class="carousel__btn" aria-pressed="false" aria-label="Pause rotation" data-carousel-pause>
+      <span class="carousel__icon-pause"><Icon name="pause" size={16} /></span>
+      <span class="carousel__icon-play"><Icon name="play" size={16} /></span>
+    </button>
+    <button type="button" class="carousel__btn" aria-label="Previous projects" data-carousel-prev>
+      <Icon name="chevron-left" />
+    </button>
+    <button type="button" class="carousel__btn" aria-label="Next projects" data-carousel-next>
+      <Icon name="chevron-right" />
+    </button>
+  </div>
+</section>
+
+<style>
+  .carousel {
+    --gap: 24px;
+  }
+
+  /* 6px padding (and the same negative margin) keeps focus outlines and hover lifts inside the
+     scroller. */
+  .carousel__track {
+    position: relative;
+    display: flex;
+    gap: var(--gap);
+    margin: -6px;
+    padding: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 6px;
+    scrollbar-width: none;
+  }
+
+  .carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .carousel__track > :global(li) {
+    display: flex;
+    flex: none;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  /* Rows: 3 cards ≥1024, 2 at 640–1023, 1 and a peek below 640; cards in a row share its height. */
+  .carousel--row .carousel__track > :global(li) {
+    width: calc((100% - 2 * var(--gap)) / 3);
+  }
+
+  .carousel--row .carousel__track > :global(li > .project-card) {
+    flex: 1;
+  }
+
+  /* ---------- Controls: "4–6 of 16", pause, ‹ › ---------- */
+  .carousel__controls {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .carousel__controls[hidden] {
+    display: none;
+  }
+
+  .carousel__position {
+    margin-right: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .carousel__btn {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .carousel__btn[hidden] {
+    display: none;
+  }
+
+  .carousel__icon-pause {
+    display: flex;
+  }
+
+  .carousel__icon-play,
+  .carousel__btn[aria-pressed='true'] .carousel__icon-pause {
+    display: none;
+  }
+
+  .carousel__btn[aria-pressed='true'] .carousel__icon-play {
+    display: flex;
+  }
+
+  @media (max-width: 1023.98px) {
+    .carousel {
+      --gap: 20px;
+    }
+
+    .carousel--row .carousel__track > :global(li) {
+      width: calc((100% - var(--gap)) / 2);
+    }
+  }
+
+  @media (max-width: 639.98px) {
+    .carousel {
+      --gap: 12px;
+    }
+
+    .carousel--row {
+      --gap: 16px;
+    }
+
+    .carousel--row .carousel__track > :global(li) {
+      width: calc(100% - 44px);
+    }
+
+    .carousel__controls {
+      margin-top: 12px;
+    }
+
+    .carousel__btn {
+      width: 36px;
+      height: 36px;
+    }
+  }
+</style>
+
+<script>
+  // One manager for every carousel on the page: endless looping, controls, auto movement.
+  type Kind = 'row' | 'strip';
+  type Item = HTMLElement & { inView?: boolean };
+  type Carousel = {
+    root: HTMLElement;
+    track: HTMLElement;
+    kind: Kind;
+    real: Item[];
+    clones: Item[];
+    fits: boolean;
+    paused: boolean;
+    hovered: boolean;
+    lastUser: number;
+    elapsed: number;
+    onScreen: boolean;
+    settleTimer?: number;
+    rebuildTimer?: number;
+    width: number;
+    io: IntersectionObserver;
+  };
+
+  const STEP_SECONDS: Record<Kind, number> = { strip: 5, row: 6 };
+  const IDLE_AFTER_USER_MS = 8000;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const carousels = new Set<Carousel>();
+  let ticker: number | undefined;
+  let activeRow: Carousel | null = null;
+
+  const PAD = 6; // the track's inline padding
+  const behavior = (): ScrollBehavior => (reducedMotion.matches ? 'auto' : 'smooth');
+  const dialogOpen = () => document.querySelector('dialog[open]') !== null;
+  const items = (c: Carousel) => Array.from(c.track.children) as Item[];
+  const left = (item: HTMLElement) => item.offsetLeft - PAD;
+  const indexOf = (item: HTMLElement) => Number(item.dataset.carouselIndex ?? -1);
+
+  /** Instant scroll (no smooth behaviour, no snapping in between). */
+  function jumpTo(c: Carousel, x: number) {
+    c.track.style.scrollSnapType = 'none';
+    c.track.style.scrollBehavior = 'auto';
+    c.track.scrollLeft = x;
+    requestAnimationFrame(() => {
+      c.track.style.scrollSnapType = '';
+      c.track.style.scrollBehavior = '';
+    });
+  }
+
+  /** A repeat of a real item: hidden from screen readers and the keyboard, with no ids or hooks. */
+  function makeClone(item: Item): Item {
+    const clone = item.cloneNode(true) as Item;
+    clone.dataset.carouselClone = '';
+    clone.setAttribute('aria-hidden', 'true');
+    clone.inert = true;
+    clone.inView = false;
+    const all = [clone, ...Array.from(clone.querySelectorAll<HTMLElement>('*'))];
+    all.forEach((element) => {
+      element.removeAttribute('id');
+      ['aria-labelledby', 'aria-describedby', 'aria-controls', 'data-project-card', 'data-featured-card', 'data-slug', 'data-opens-sheet', 'data-fit-ready'].forEach(
+        (name) => element.removeAttribute(name),
+      );
+    });
+    // Card loop previews never play in a repeat; autoplay videos load when visible, like the real ones.
+    clone.querySelectorAll<HTMLVideoElement>('video').forEach((video) => {
+      video.removeAttribute('src');
+      video.classList.remove('is-playing');
+      video.load();
+    });
+    clone.querySelectorAll<HTMLElement>('[data-cover-ar]').forEach((stage) => stage.style.setProperty('--ar', stage.dataset.coverAr ?? ''));
+    return clone;
+  }
+
+  /** (Re)builds the repeats for the current width; keeps the first visible real item in place. */
+  function build(c: Carousel) {
+    const keep = firstVisible(c);
+    c.clones.forEach((clone) => {
+      c.io.unobserve(clone);
+      clone.remove();
+    });
+    c.clones = [];
+    c.width = c.track.clientWidth;
+    c.fits = c.track.scrollWidth <= c.track.clientWidth + 2;
+    const controls = c.root.querySelector<HTMLElement>('[data-carousel-controls]')!;
+    controls.hidden = c.fits;
+    c.root.querySelector<HTMLElement>('[data-carousel-pause]')!.hidden = reducedMotion.matches;
+    if (c.fits) {
+      updatePosition(c);
+      return;
+    }
+    // Enough repeats at each end to fill the view (plus one), never more than all the items.
+    const cover = (list: Item[]) => {
+      let width = 0;
+      let count = 0;
+      for (const item of list) {
+        width += item.offsetWidth;
+        count += 1;
+        if (width >= c.track.clientWidth) break;
+      }
+      return Math.min(c.real.length, count + 1);
+    };
+    const k = Math.max(cover(c.real), cover([...c.real].reverse()));
+    const before = c.real.slice(-k).map(makeClone);
+    const after = c.real.slice(0, k).map(makeClone);
+    c.track.prepend(...before);
+    c.track.append(...after);
+    c.clones = [...before, ...after];
+    c.clones.forEach((clone) => c.io.observe(clone));
+    const target = keep ? c.real[indexOf(keep)] : c.real[0];
+    jumpTo(c, left(target));
+    updatePosition(c);
+  }
+
+  /** The leftmost item at least half visible. */
+  function firstVisible(c: Carousel): Item | undefined {
+    const box = c.track.getBoundingClientRect();
+    return items(c).find((item) => {
+      const r = item.getBoundingClientRect();
+      return r.width > 0 && Math.min(r.right, box.right) - Math.max(r.left, box.left) >= r.width / 2;
+    });
+  }
+
+  /** "4–6 of 16" (real positions, wrapping: "16, 1–2 of 16"). */
+  function updatePosition(c: Carousel) {
+    const label = c.root.querySelector<HTMLElement>('[data-carousel-position]');
+    if (!label) return;
+    const box = c.track.getBoundingClientRect();
+    const shown: number[] = [];
+    items(c).forEach((item) => {
+      const r = item.getBoundingClientRect();
+      const visible = Math.min(r.right, box.right) - Math.max(r.left, box.left);
+      const index = indexOf(item) + 1;
+      if (r.width > 0 && visible >= r.width / 2 && !shown.includes(index)) shown.push(index);
+    });
+    const parts: string[] = [];
+    shown.forEach((n, i) => {
+      if (i > 0 && n === shown[i - 1] + 1) parts[parts.length - 1] = `${parts[parts.length - 1].split('–')[0]}–${n}`;
+      else parts.push(String(n));
+    });
+    label.textContent = parts.length ? `${parts.join(', ')} of ${c.real.length}` : '';
+  }
+
+  /** After a scroll settles inside the repeats, switch to the matching real items (same picture). */
+  function settle(c: Carousel) {
+    updatePosition(c);
+    if (c.fits || c.clones.length === 0) return;
+    const first = c.real[0];
+    const firstAfter = c.clones.find((clone) => clone.compareDocumentPosition(c.real[c.real.length - 1]) & Node.DOCUMENT_POSITION_PRECEDING);
+    if (!firstAfter) return;
+    const span = left(firstAfter) - left(first);
+    const x = c.track.scrollLeft;
+    let shift = 0;
+    if (x < left(first) - 1) shift = span;
+    else if (x >= left(firstAfter) - 1) shift = -span;
+    if (!shift) return;
+    // Keep the autoplay videos' picture: the real items take over the repeats' current time.
+    const visibleClones = c.clones.filter((clone) => clone.inView);
+    jumpTo(c, x + shift);
+    visibleClones.forEach((clone) => {
+      const from = clone.querySelector<HTMLVideoElement>('video[data-carousel-autoplay]');
+      const to = c.real[indexOf(clone)]?.querySelector<HTMLVideoElement>('video[data-carousel-autoplay]');
+      if (from && to && from.getAttribute('src') && to.getAttribute('src') && from.readyState > 0) {
+        try {
+          to.currentTime = from.currentTime;
+        } catch {
+          /* not seekable yet */
+        }
+      }
+    });
+    updatePosition(c);
+  }
+
+  function step(c: Carousel, delta: 1 | -1) {
+    if (c.fits) return;
+    const x = c.track.scrollLeft;
+    const list = items(c);
+    const target = delta > 0 ? list.find((item) => left(item) > x + 2) : [...list].reverse().find((item) => left(item) < x - 2);
+    if (target) c.track.scrollTo({ left: left(target), behavior: behavior() });
+  }
+
+  /** Autoplay videos: play while allowed and their item is in view. */
+  function updateVideos(c: Carousel) {
+    const allowed = !reducedMotion.matches && !document.hidden && c.onScreen && !dialogOpen();
+    c.track.querySelectorAll<HTMLVideoElement>('video[data-carousel-autoplay]').forEach((video) => {
+      const item = video.closest<Item>('[data-carousel-item]');
+      if (allowed && item?.inView) {
+        if (!video.getAttribute('src')) {
+          video.autoplay = true;
+          video.src = video.dataset.src ?? '';
+        }
+        if (video.paused) void video.play().catch(() => {});
+      } else if (reducedMotion.matches && video.getAttribute('src')) {
+        // Back to the cover: unload the loop so the poster shows again.
+        video.pause();
+        video.autoplay = false;
+        video.removeAttribute('src');
+        video.load();
+      } else if (!video.paused) {
+        video.pause();
+      }
+    });
+  }
+
+  /** Whether a carousel may move by itself right now (the row rule is applied in tick()). */
+  function canMove(c: Carousel) {
+    return (
+      !c.fits &&
+      !reducedMotion.matches &&
+      !c.paused &&
+      !c.hovered &&
+      !c.track.contains(document.activeElement) &&
+      Date.now() - c.lastUser > IDLE_AFTER_USER_MS &&
+      !dialogOpen() &&
+      !document.hidden &&
+      c.onScreen
+    );
+  }
+
+  /** Share of a carousel's height inside the viewport (0 for a closed accordion row). */
+  function visibleShare(c: Carousel) {
+    const r = c.track.getBoundingClientRect();
+    if (r.height <= 0) return 0;
+    return Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height;
+  }
+
+  /** The open row nearest the middle of the screen, at least half visible. */
+  function pickActiveRow(): Carousel | null {
+    let best: Carousel | null = null;
+    let bestDistance = Infinity;
+    carousels.forEach((c) => {
+      if (c.kind !== 'row' || c.fits || visibleShare(c) < 0.5) return;
+      const r = c.track.getBoundingClientRect();
+      const distance = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2);
+      if (distance < bestDistance) {
+        best = c;
+        bestDistance = distance;
+      }
+    });
+    return best;
+  }
+
+  function tick() {
+    carousels.forEach((c) => {
+      if (!c.root.isConnected) {
+        c.io.disconnect();
+        carousels.delete(c);
+      }
+    });
+    const row = pickActiveRow();
+    if (row !== activeRow) {
+      if (activeRow) activeRow.elapsed = 0;
+      activeRow = row;
+    }
+    carousels.forEach((c) => {
+      updateVideos(c); // also catches a sheet opening or closing
+      const mayMove = canMove(c) && (c.kind === 'strip' || c === activeRow);
+      if (!mayMove) return;
+      c.elapsed += 1;
+      if (c.elapsed >= STEP_SECONDS[c.kind]) {
+        c.elapsed = 0;
+        step(c, 1);
+      }
+    });
+  }
+
+  function init(root: HTMLElement) {
+    const track = root.querySelector<HTMLElement>('[data-carousel-track]')!;
+    const real = Array.from(track.children) as Item[];
+    real.forEach((item, index) => {
+      item.dataset.carouselItem = '';
+      item.dataset.carouselIndex = String(index);
+    });
+    const c: Carousel = {
+      root,
+      track,
+      kind: (root.dataset.carousel as Kind) ?? 'row',
+      real,
+      clones: [],
+      fits: true,
+      paused: false,
+      hovered: false,
+      lastUser: 0,
+      elapsed: 0,
+      onScreen: false,
+      width: 0,
+      io: new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => ((entry.target as Item).inView = entry.isIntersecting));
+          updateVideos(c);
+        },
+        { root: track, threshold: 0.5 },
+      ),
+    };
+    real.forEach((item) => c.io.observe(item));
+    new IntersectionObserver((entries) => {
+      c.onScreen = entries[0]?.isIntersecting ?? false;
+      updateVideos(c);
+    }).observe(track);
+
+    const userAction = () => {
+      c.lastUser = Date.now();
+      c.elapsed = 0;
+    };
+    ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((type) => track.addEventListener(type, userAction, { passive: true }));
+    // Hover stops it for a mouse only (a tap fires pointerenter without a matching pointerleave).
+    root.addEventListener('pointerenter', (event) => (c.hovered = event.pointerType === 'mouse'));
+    root.addEventListener('pointerleave', () => (c.hovered = false));
+    root.querySelector('[data-carousel-prev]')?.addEventListener('click', () => {
+      userAction();
+      step(c, -1);
+    });
+    root.querySelector('[data-carousel-next]')?.addEventListener('click', () => {
+      userAction();
+      step(c, 1);
+    });
+    const pause = root.querySelector<HTMLButtonElement>('[data-carousel-pause]')!;
+    pause.addEventListener('click', () => {
+      c.paused = !c.paused;
+      c.elapsed = 0;
+      pause.setAttribute('aria-pressed', String(c.paused));
+      pause.setAttribute('aria-label', c.paused ? 'Resume rotation' : 'Pause rotation');
+    });
+
+    // Scroll settles (scrollend where supported, else a short pause in scroll events).
+    const onSettled = () => {
+      window.clearTimeout(c.settleTimer);
+      settle(c);
+    };
+    track.addEventListener('scroll', () => {
+      window.clearTimeout(c.settleTimer);
+      c.settleTimer = window.setTimeout(onSettled, 140);
+    });
+    track.addEventListener('scrollend', onSettled);
+
+    // A card the sheet returns to: bring it into view (its real item).
+    track.addEventListener('project:reveal', (event) => {
+      const item = (event.target as HTMLElement).closest<Item>('[data-carousel-item]');
+      if (item && !c.fits) jumpTo(c, left(item));
+      updatePosition(c);
+    });
+
+    // Repeats are copies of the cards at their current width: rebuild them when the width changes.
+    new ResizeObserver(() => {
+      if (Math.abs(c.track.clientWidth - c.width) < 1) return;
+      window.clearTimeout(c.rebuildTimer);
+      c.rebuildTimer = window.setTimeout(() => build(c), 150);
+    }).observe(track);
+
+    carousels.add(c);
+    build(c);
+  }
+
+  function initCarousels() {
+    document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+      if (root.dataset.carouselReady !== undefined) return;
+      root.dataset.carouselReady = '';
+      init(root);
+    });
+    window.clearInterval(ticker);
+    ticker = window.setInterval(tick, 1000);
+  }
+
+  document.addEventListener('visibilitychange', () => carousels.forEach(updateVideos));
+  reducedMotion.addEventListener('change', () => carousels.forEach((c) => build(c)));
+
+  initCarousels();
+  document.addEventListener('astro:page-load', initCarousels);
+</script>

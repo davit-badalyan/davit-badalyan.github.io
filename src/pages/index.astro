@@ -1,0 +1,207 @@
+---
+import CvButton from '../components/CvButton.astro';
+import Carousel from '../components/Carousel.astro';
+import CompanyAccordion from '../components/CompanyAccordion.astro';
+import FeaturedProjects from '../components/FeaturedProjects.astro';
+import ImageViewer from '../components/ImageViewer.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ProjectLightbox from '../components/ProjectLightbox.astro';
+import { personalProjects, profile } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sheetProjects, visibleProjects } from '../utils/personal';
+import { commercialProjectsText, heroStatsLine, projectsText } from '../utils/projects';
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="hero__text">
+      <h1 class="hero__title hero-enter" style="--i: 0">{profile.heroHeadline}</h1>
+      <p class="hero__intro hero-enter" style="--i: 1">{profile.heroIntro.replaceAll('-', '\u2011') /* "Web‑Based" never breaks at its hyphen */}</p>
+      <p class="hero__stats hero-enter" style="--i: 2">{heroStatsLine()}</p>
+      <div class="btn-row hero__actions hero-enter" style="--i: 3">
+        <a class="btn btn--primary" href="#work">Explore</a>
+        <CvButton variant="secondary" icon={false} class="hero__cv" />
+      </div>
+    </div>
+
+  </section>
+
+  {/* Featured projects: a filmstrip right under the hero (src/data/projects.ts). HeroStats.astro, the
+      stat cards they replaced, is kept unused. */}
+  <div class="featured hero-enter" style="--i: 4">
+    <FeaturedProjects />
+  </div>
+
+  <section id="work" class="section" aria-labelledby="work-title">
+    <div class="section-head">
+      <h2 id="work-title">Commercial Projects</h2>
+      <span class="section__count">{commercialProjectsText()}</span>
+    </div>
+    <CompanyAccordion />
+  </section>
+
+  <section id={personalProjects.id} class="section" aria-labelledby="personal-title">
+    <div class="section-head">
+      <h2 id="personal-title">{personalProjects.title}</h2>
+      <span class="section__count">{projectsText(personalProjects)}</span>
+    </div>
+    <div class="personal__row">
+      <Carousel kind="row" label="Personal projects">
+        {
+          visibleProjects.map((project) => (
+            <li>
+              <ProjectCard project={project} />
+            </li>
+          ))
+        }
+      </Carousel>
+    </div>
+  </section>
+
+  <ProjectLightbox projects={sheetProjects} />
+  <ImageViewer />
+</BaseLayout>
+
+<style>
+  /* ---------- Hero ---------- */
+  /* The hero text, centred and compact (the intro on 2 lines at desktop); the featured filmstrip
+     follows directly, on the same background. */
+  .hero {
+    padding: 56px 0 44px;
+  }
+
+  .hero__text {
+    max-width: 880px;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .featured {
+    margin-bottom: 72px;
+  }
+
+  .hero__title {
+    text-align: center;
+    text-wrap: balance;
+    font-size: 60px;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  /* Centred like the rest of the hero (an exception to the site's justified paragraphs). */
+  .hero__intro {
+    max-width: 800px;
+    margin-inline: auto;
+    margin-top: 20px;
+    text-align: center;
+    text-wrap: balance;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  /* "75+ projects · 4 studios · since 2020", from heroStats in site.ts. */
+  .hero__stats {
+    text-align: center;
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .hero__actions {
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  /* Page load only: headline, intro, stats line and buttons rise in, 110ms apart (the featured
+     cards follow, see FeaturedProjects). After a navigation the page transition brings them in instead. */
+  :global(main[data-entrance='first']) .hero-enter {
+    animation: rise 720ms var(--ease-out) backwards;
+    animation-delay: calc(80ms + var(--i) * 110ms);
+  }
+
+  /* ---------- Sections ---------- */
+  .section {
+    padding-bottom: 72px;
+  }
+
+  .section__count {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+
+  .personal__row {
+    margin-top: 24px;
+  }
+
+  /* 1024–1279 */
+  @media (max-width: 1279.98px) {
+    .hero__title {
+      font-size: 52px;
+    }
+  }
+
+  /* 640–1023 */
+  @media (max-width: 1023.98px) {
+    .hero {
+      padding: 48px 0 40px;
+    }
+
+    .hero__title {
+      font-size: 44px;
+    }
+
+    .hero__intro {
+      max-width: none;
+    }
+  }
+
+  /* < 640 */
+  @media (max-width: 639.98px) {
+    .hero {
+      padding: 32px 0 32px;
+    }
+
+    .featured {
+      margin-bottom: 48px;
+    }
+
+    /* 36px, a little smaller below 400px so the headline stays on 2 lines down to 360px. */
+    .hero__title {
+      font-size: clamp(30px, 9.3vw, 36px);
+    }
+
+    .hero__intro {
+      margin-top: 14px;
+      font-size: 15px;
+    }
+
+    .hero__stats {
+      margin-top: 12px;
+      font-size: 12px;
+    }
+
+    .hero__actions {
+      margin-top: 20px;
+    }
+
+    /* Phones: "Explore" takes the width it needs and "Download CV · PDF" the rest, so the CV
+       button's label always stays on one line (down to 320px). */
+    .hero__actions.btn-row {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .hero__actions :global(.hero__cv) {
+      padding-inline: 16px;
+    }
+
+    .section {
+      padding-bottom: 48px;
+    }
+  }
+</style>
+

@@ -1,0 +1,19 @@
+# Build and generated files
+.astro/
+dist/
+
+# Dependencies
+node_modules/
+
+# System and editor files
+.DS_Store
+.vscode/
+
+# Local-only folders: kept on disk, never committed or published
+docs/
+private/
+scripts/
+
+# Local-only files
+AGENTS.md
+CLAUDE.md
